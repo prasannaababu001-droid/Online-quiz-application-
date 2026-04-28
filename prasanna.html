@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Online Quiz App</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    text-align: center;
+}
+
+.quiz-container {
+    background: white;
+    width: 90%;
+    max-width: 500px;
+    margin: 50px auto;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px gray;
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+.option {
+    display: block;
+    background: #eee;
+    margin: 10px 0;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.option:hover {
+    background: #ddd;
+}
+
+#nextBtn {
+    padding: 10px 20px;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+#timer {
+    font-weight: bold;
+    color: red;
+}
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+    <h2 id="question">Question</h2>
+    <div id="options"></div>
+    <p>Time left: <span id="timer">10</span>s</p>
+    <button id="nextBtn">Next</button>
+</div>
+
+<script>
+
+const quizData = [
+    {
+        question: "What is the capital of India?",
+        options: ["Chennai", "Delhi", "Mumbai", "Kolkata"],
+        answer: "Delhi"
+    },
+    {
+        question: "Which language runs in a browser?",
+        options: ["Java", "C", "Python", "JavaScript"],
+        answer: "JavaScript"
+    },
+    {
+        question: "2 + 2 = ?",
+        options: ["3", "4", "5", "6"],
+        answer: "4"
+    }
+];
+
+let currentQ = 0;
+let score = 0;
+let timeLeft = 10;
+let timer;
+
+function loadQuestion() {
+    clearInterval(timer);
+    timeLeft = 10;
+    document.getElementById("timer").innerText = timeLeft;
+
+    timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer").innerText = timeLeft;
+
+        if (timeLeft === 0) {
+            nextQuestion();
+        }
+    }, 1000);
+
+    let q = quizData[currentQ];
+    document.getElementById("question").innerText = q.question;
+
+    let optionsHTML = "";
+    q.options.forEach(option => {
+        optionsHTML += `<div class="option" onclick="selectAnswer('${option}')">${option}</div>`;
+    });
+
+    document.getElementById("options").innerHTML = optionsHTML;
+}
+
+function selectAnswer(selected) {
+    clearInterval(timer);
+    if (selected === quizData[currentQ].answer) {
+        score++;
+    }
+    nextQuestion();
+}
+
+function nextQuestion() {
+    currentQ++;
+    if (currentQ < quizData.length) {
+        loadQuestion();
+    } else {
+        showResult();
+    }
+}
+
+function showResult() {
+    document.querySelector(".quiz-container").innerHTML = `
+        <h2>Quiz Completed!</h2>
+        <p>Your Score: ${score}/${quizData.length}</p>
+        <button onclick="location.reload()">Restart</button>
+    `;
+}
+
+document.getElementById("nextBtn").addEventListener("click", nextQuestion);
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
